@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tesla Parts Tracker</title>
+
+    <link rel="icon" type="image/png" href="https://www.tesla.com/themes/custom/tesla_frontend/assets/favicons/favicon-32x32.png">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(204, 0, 0, 0.2);
+            text-align: center;
+            width: 500px;
+            border: 1px solid #333;
+        }
+        h1 {
+            color: #cc0000;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        /* Стиль для машинки */
+        .tesla-plaid-img {
+            height: 40px; /* Висота як у тексту */
+            width: auto;
+            display: block;
+        }
+
+        p { color: #888; font-size: 15px; margin-bottom: 25px; }
+
+        .search-box { margin-bottom: 25px; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #444;
+            background: #252525;
+            color: white;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus { border-color: #cc0000; }
+
+        #result-area {
+            font-size: 18px;
+            margin: 25px 0;
+            padding: 20px;
+            background: #252525;
+            border-radius: 15px;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            line-height: 1.6;
+        }
+
+        button {
+            background: #cc0000;
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #ff0000;
+            box-shadow: 0 0 20px rgba(204, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .footer-note { font-size: 11px; color: #555; margin-top: 25px; text-transform: uppercase; letter-spacing: 1px; }
+        a { text-decoration: none; font-weight: bold; color: inherit; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>
+        Tesla Parts Tracker
+        <img src="https://www.pngall.com/wp-content/uploads/11/White-Tesla-Model-S-PNG-HD-Image.png"
+             class="tesla-plaid-img"
+             alt="Tesla Model S Plaid">
+    </h1>
+    <p>Універсальний пошук запчастин для автомобілів Tesla</p>
+
+    <div class="search-box">
+        <input type="text" id="part-query" placeholder="Наприклад: Model 3 передній бампер"
+               onkeypress="if(event.key === 'Enter') startSearch()">
+    </div>
+
+    <div id="result-area">Введіть назву деталі та натисніть кнопку нижче</div>
+
+    <button onclick="startSearch()">ЗНАЙТИ НАЙКРАЩУ ПРОПОЗИЦІЮ</button>
+
+    <div class="footer-note">Powered by Java Spring Boot & JSoup Engine</div>
+</div>
+
+<script>
+    async function startSearch() {
+        const queryInput = document.getElementById('part-query');
+        const resultArea = document.getElementById('result-area');
+        const query = queryInput.value.trim();
+
+        if (!query) {
+            alert('Будь ласка, введіть назву запчастини!');
+            return;
+        }
+
+        resultArea.style.color = '#888';
+        resultArea.innerHTML = 'Аналізую ринок OLX... 🔍';
+
+        try {
+            const response = await fetch('/api/parts/search?query=' + encodeURIComponent(query));
+            if (!response.ok) throw new Error('Помилка сервера');
+            const htmlResult = await response.text();
+            resultArea.style.color = '#fff';
+            resultArea.innerHTML = htmlResult;
+        } catch (e) {
+            resultArea.style.color = '#ff4444';
+            resultArea.innerText = 'Помилка з\'єднання з сервером.';
+        }
+    }
+</script>
+</body>
+</html>
